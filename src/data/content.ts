@@ -1,6 +1,6 @@
 export const BRAND = {
   name: 'Notch Quran',
-  logoPath: '/assets/aistudio/Gemini_Generated_Image_21662d4e.jpeg',
+  logoPath: `${import.meta.env.BASE_URL}assets/aistudio/Gemini_Generated_Image_21662d4e.jpeg`,
   version: '1.0',
   dmgFilename: 'Notch-Quran.dmg',
   minMacOS: 'macOS 14 or later',

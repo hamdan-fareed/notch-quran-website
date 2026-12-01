@@ -13,8 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { DEMO_SURAH } from '../data/demoSurahs';
+import WALLPAPER_URL from '../assets/images/macos_storm_wallpaper_1796128553594.jpg';
 
-const WALLPAPER_URL = '/src/assets/images/macos_storm_wallpaper_1796128553594.jpg';
 const BASE_NOTCH_WIDTH = 500;
 
 const AUTO_OPEN_MS = 7000;
