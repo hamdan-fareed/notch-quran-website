@@ -48,7 +48,7 @@ export default function App() {
               A small Mac notch that plays the Quran, completely offline.
             </p>
 
-            <div className="mt-7 animate-rise-delay-2">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 animate-rise-delay-2">
               <button
                 type="button"
                 onClick={() => navigate('download')}
@@ -57,6 +57,15 @@ export default function App() {
                 <Download className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
                 <span>Download for Mac</span>
               </button>
+
+              <a
+                href="https://forms.gle/EeFViREziNaZ8dXs7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-[44px] px-5 rounded-full bg-[#141414] hover:bg-[#1E1E1E] border border-[#242424] active:scale-[0.97] text-[#C7C7CC] hover:text-[#FFFFFF] text-[15px] font-medium inline-flex items-center justify-center transition-[background-color,color,transform] duration-150 whitespace-nowrap"
+              >
+                Join the Waitlist for Windows
+              </a>
             </div>
 
             <p className="mt-3.5 text-[13px] text-[#8E8E93] animate-rise-delay-3">
