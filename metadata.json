@@ -1,0 +1,6 @@
+{
+  "name": "Quran Notch",
+  "description": "100% offline, ultra-lightweight native macOS 14+ Quran notch player and expandable desktop reader in flat Storm Green.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

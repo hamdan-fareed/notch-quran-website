@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #000000;
+  --color-storm: #113333;
+  --color-storm-hover: #184747;
+  --color-hairline: #1A1A1A;
+  --color-ink: #FFFFFF;
+  --color-muted: #8E8E93;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #000000;
+    color: #FFFFFF;
+    margin: 0;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+}
+
+/* Lantern-inspired calm vertical rise entrance */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.animate-rise-delay-1 {
+  animation: rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.06s both;
+}
+
+.animate-rise-delay-2 {
+  animation: rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.12s both;
+}
+
+.animate-rise-delay-3 {
+  animation: rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.18s both;
+}
+
+/* Subtle verse list vertical fade mask */
+.verses-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000000 12%,
+    #000000 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000000 12%,
+    #000000 84%,
+    transparent 100%
+  );
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle playing waveform bars for collapsed symmetrical wings */
+@keyframes demoBar {
+  from {
+    transform: scaleY(0.32);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.demo-bar-1 {
+  transform-origin: center;
+  animation: demoBar 0.85s ease-in-out infinite alternate;
+}
+
+.demo-bar-2 {
+  transform-origin: center;
+  animation: demoBar 1.15s ease-in-out infinite alternate;
+}
+
+.demo-bar-3 {
+  transform-origin: center;
+  animation: demoBar 0.72s ease-in-out infinite alternate;
+}
+
+.demo-bar-4 {
+  transform-origin: center;
+  animation: demoBar 1.02s ease-in-out infinite alternate;
+}
+
+.demo-bar-5 {
+  transform-origin: center;
+  animation: demoBar 1.22s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-rise-delay-1,
+  .animate-rise-delay-2,
+  .animate-rise-delay-3,
+  .demo-bar-1,
+  .demo-bar-2,
+  .demo-bar-3,
+  .demo-bar-4,
+  .demo-bar-5 {
+    animation: none;
+  }
+}
