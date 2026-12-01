@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { DEMO_SURAH } from '../data/demoSurahs';
+import { BRAND } from '../data/content';
 import WALLPAPER_URL from '../assets/images/macos_storm_wallpaper_1796128553594.jpg';
 
 const BASE_NOTCH_WIDTH = 500;
@@ -25,10 +26,6 @@ const HOVER_LEAVE_GRACE_MS = 280;
 
 type DemoMode = 'auto' | 'hover' | 'cooldown';
 
-interface NotchDemoStageProps {
-  onPlayClick: () => void;
-}
-
 /**
  * Full-size 16:10 MacBook screen demonstration scaled dynamically so the open
  * Notch Quran card occupies the exact ~35% width × ~37% height footprint shown
@@ -40,7 +37,7 @@ interface NotchDemoStageProps {
  * - Cooldown ('cooldown'): when cursor leaves, closes promptly, waits 5s,
  *   then resumes the default 7s open / 2s closed loop.
  */
-export function NotchDemoStage({ onPlayClick }: NotchDemoStageProps) {
+export function NotchDemoStage() {
   const [mode, setMode] = useState<DemoMode>('auto');
   const [notchOpen, setNotchOpen] = useState(true);
   const [expandedWindow, setExpandedWindow] = useState(false);
@@ -792,13 +789,14 @@ export function NotchDemoStage({ onPlayClick }: NotchDemoStageProps) {
               className="pointer-events-auto mt-2.5 px-3.5 py-1.5 rounded-full bg-[#000000] border border-[#1A1A1A] text-[12px] text-[#FFFFFF] inline-flex items-center gap-2 animate-rise"
             >
               <span className="text-[#8E8E93]">Download to try it out yourself.</span>
-              <button
-                type="button"
-                onClick={onPlayClick}
+              <a
+                href={BRAND.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-[#FFFFFF] font-medium underline underline-offset-2 decoration-[#3A8C8C] hover:decoration-[#FFFFFF] transition-colors cursor-pointer"
               >
                 Download
-              </button>
+              </a>
             </div>
           )}
         </div>

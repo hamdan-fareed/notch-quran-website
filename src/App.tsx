@@ -49,14 +49,15 @@ export default function App() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 animate-rise-delay-2">
-              <button
-                type="button"
-                onClick={() => navigate('download')}
+              <a
+                href={BRAND.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="h-[44px] px-5 rounded-full bg-[#113333] hover:bg-[#184747] active:scale-[0.97] text-[#FFFFFF] text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
                 <span>Download for Mac</span>
-              </button>
+              </a>
 
               <a
                 href="https://forms.gle/EeFViREziNaZ8dXs7"
@@ -74,7 +75,7 @@ export default function App() {
           </section>
 
           {/* Interactive Full-Size Mac Notch Demonstration */}
-          <NotchDemoStage onPlayClick={() => navigate('download')} />
+          <NotchDemoStage />
         </main>
       )}
 

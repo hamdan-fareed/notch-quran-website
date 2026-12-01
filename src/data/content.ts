@@ -3,6 +3,7 @@ export const BRAND = {
   logoPath: `${import.meta.env.BASE_URL}assets/aistudio/Gemini_Generated_Image_21662d4e.jpeg`,
   version: '1.0',
   dmgFilename: 'Notch-Quran.dmg',
+  downloadUrl: 'https://github.com/hamdan-fareed/notch-quran',
   minMacOS: 'macOS 14 or later',
   contactEmail: 'hamdanfareedibniqbal@gmail.com',
   updatedDate: 'December 2026',
