@@ -6,11 +6,9 @@ import {
   ChevronDown,
   Copy,
   Maximize2,
-  Minimize2,
   Play,
   Settings,
   Wifi,
-  X,
 } from 'lucide-react';
 import { DEMO_SURAH } from '../data/demoSurahs';
 import { BRAND } from '../data/content';
@@ -40,17 +38,12 @@ type DemoMode = 'auto' | 'hover' | 'cooldown';
 export function NotchDemoStage() {
   const [mode, setMode] = useState<DemoMode>('auto');
   const [notchOpen, setNotchOpen] = useState(true);
-  const [expandedWindow, setExpandedWindow] = useState(false);
   const [activeVerseNumber, setActiveVerseNumber] = useState(1);
 
   const [ayahMenuOpen, setAyahMenuOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [launchAtLogin, setLaunchAtLogin] = useState(true);
-  const [subtleSounds, setSubtleSounds] = useState(true);
   const [copiedVerse, setCopiedVerse] = useState<number | null>(null);
-  const [playPromptVisible, setPlayPromptVisible] = useState(false);
+  const [downloadPromptVisible, setDownloadPromptVisible] = useState(false);
   const [notchScale, setNotchScale] = useState(0.82);
-  const [isMobile, setIsMobile] = useState(false);
 
   const screenRef = useRef<HTMLDivElement | null>(null);
   const verseListRef = useRef<HTMLDivElement | null>(null);
@@ -82,19 +75,20 @@ export function NotchDemoStage() {
     };
   }, [clearHoverTimers]);
 
-  const handlePlayButtonClick = () => {
-    setPlayPromptVisible(true);
+  const handleDownloadPromptClick = () => {
+    setAyahMenuOpen(false);
+    setDownloadPromptVisible(true);
     if (playPromptTimerRef.current !== null) {
       window.clearTimeout(playPromptTimerRef.current);
     }
     playPromptTimerRef.current = window.setTimeout(() => {
-      setPlayPromptVisible(false);
+      setDownloadPromptVisible(false);
     }, 4000);
   };
 
   // Automatic open/close demo loop & 5-second post-leave cooldown
   useEffect(() => {
-    if (expandedWindow || mode === 'hover') return;
+    if (mode === 'hover') return;
 
     if (mode === 'cooldown') {
       const cooldownTimer = window.setTimeout(() => {
@@ -114,7 +108,6 @@ export function NotchDemoStage() {
           const next = !prev;
           if (!next) {
             setAyahMenuOpen(false);
-            setSettingsOpen(false);
           }
           return next;
         });
@@ -122,7 +115,7 @@ export function NotchDemoStage() {
     }, delay);
 
     return () => window.clearTimeout(autoTimer);
-  }, [mode, notchOpen, expandedWindow]);
+  }, [mode, notchOpen]);
 
   // Measure the Mac desktop container and scale the notch assembly to match
   // the exact ~35% width ratio from the real macOS screenshot.
@@ -132,10 +125,8 @@ export function NotchDemoStage() {
 
     const updateScale = (width: number) => {
       if (width < 640) {
-        setIsMobile(true);
         setNotchScale(Math.min(1, (width - 24) / BASE_NOTCH_WIDTH));
       } else {
-        setIsMobile(false);
         const targetVisualWidth = width * 0.355;
         const computed = Math.min(1, Math.max(0.56, targetVisualWidth / BASE_NOTCH_WIDTH));
         setNotchScale(computed);
@@ -156,7 +147,7 @@ export function NotchDemoStage() {
 
   // Keep active verse centered inside the inner verse container without scrolling the outer page
   useEffect(() => {
-    if (!notchOpen && !expandedWindow) return;
+    if (!notchOpen) return;
     const container = verseListRef.current;
     const node = verseRefs.current[activeVerseNumber];
     if (container && node) {
@@ -167,10 +158,9 @@ export function NotchDemoStage() {
         behavior: 'smooth',
       });
     }
-  }, [activeVerseNumber, notchOpen, expandedWindow]);
+  }, [activeVerseNumber, notchOpen]);
 
   const handleInteractiveEnter = () => {
-    if (expandedWindow) return;
     isHoveringRef.current = true;
     clearHoverTimers();
     setMode('hover');
@@ -185,14 +175,12 @@ export function NotchDemoStage() {
   };
 
   const handleInteractiveLeave = () => {
-    if (expandedWindow) return;
     isHoveringRef.current = false;
     clearHoverTimers();
 
     hoverLeaveTimerRef.current = window.setTimeout(() => {
       if (!isHoveringRef.current) {
         setAyahMenuOpen(false);
-        setSettingsOpen(false);
         setNotchOpen(false);
         setMode('cooldown');
       }
@@ -218,7 +206,7 @@ export function NotchDemoStage() {
     window.setTimeout(() => setCopiedVerse(null), 1600);
   };
 
-  const isDrawerVisible = notchOpen || expandedWindow;
+  const isDrawerVisible = notchOpen;
 
   return (
     <section
@@ -230,10 +218,9 @@ export function NotchDemoStage() {
         ref={screenRef}
         onClick={() => {
           setAyahMenuOpen(false);
-          if (notchOpen && !expandedWindow) {
+          if (notchOpen) {
             isHoveringRef.current = false;
             clearHoverTimers();
-            setSettingsOpen(false);
             setNotchOpen(false);
             setMode('cooldown');
           }
@@ -273,7 +260,7 @@ export function NotchDemoStage() {
         {/* Top-Center Anchored Notch Assembly — scaled to exact ~35% screen width */}
         <div
           style={{
-            transform: `translateX(-50%) scale(${expandedWindow && !isMobile ? Math.min(1, notchScale * 1.12) : notchScale})`,
+            transform: `translateX(-50%) scale(${notchScale})`,
           }}
           className="pointer-events-none absolute top-0 left-1/2 origin-top z-20 flex flex-col items-center"
         >
@@ -288,24 +275,17 @@ export function NotchDemoStage() {
               type="button"
               onClick={() => {
                 clearHoverTimers();
-                if (expandedWindow) {
-                  setExpandedWindow(false);
-                  setNotchOpen(true);
-                  setMode('hover');
-                } else {
-                  setSettingsOpen(false);
-                  setAyahMenuOpen(false);
-                  setNotchOpen((prev) => {
-                    const next = !prev;
-                    if (!next) {
-                      isHoveringRef.current = false;
-                      setMode('cooldown');
-                    } else {
-                      setMode('hover');
-                    }
-                    return next;
-                  });
-                }
+                setAyahMenuOpen(false);
+                setNotchOpen((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    isHoveringRef.current = false;
+                    setMode('cooldown');
+                  } else {
+                    setMode('hover');
+                  }
+                  return next;
+                });
               }}
               aria-expanded={notchOpen}
               aria-label={notchOpen ? 'Collapse Notch Quran' : 'Open Notch Quran'}
@@ -325,13 +305,13 @@ export function NotchDemoStage() {
               {/* Hardware Notch Body */}
               <div
                 className={`relative h-[30px] w-[156px] bg-[#000000] flex items-center justify-center transition-[border-radius] duration-200 ${
-                  notchOpen && !expandedWindow ? 'rounded-none' : 'rounded-b-[11px]'
+                  notchOpen ? 'rounded-none' : 'rounded-b-[11px]'
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-[#151515]" />
 
                 {/* Seamless bottom flare ears + border bridge connecting notch directly into open drawer */}
-                {notchOpen && !expandedWindow && (
+                {notchOpen && (
                   <>
                     <svg
                       width="10"
@@ -397,11 +377,7 @@ export function NotchDemoStage() {
             onMouseEnter={isDrawerVisible ? handleInteractiveEnter : undefined}
             onMouseLeave={isDrawerVisible ? handleInteractiveLeave : undefined}
             aria-hidden={!isDrawerVisible}
-            className={`relative z-20 origin-top bg-[#000000] text-[#FFFFFF] border border-[#1A1A1A] transition-[transform,opacity,width] duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] overflow-visible ${
-              expandedWindow
-                ? 'mt-6 w-[680px] rounded-[18px] p-5'
-                : 'mt-0 w-[500px] rounded-[22px] px-5 pt-3.5 pb-4'
-            } ${
+            className={`relative z-20 origin-top mt-0 w-[500px] rounded-[22px] px-5 pt-3.5 pb-4 bg-[#000000] text-[#FFFFFF] border border-[#1A1A1A] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] overflow-visible ${
               isDrawerVisible
                 ? 'pointer-events-auto opacity-100 scale-100 translate-y-0'
                 : 'pointer-events-none opacity-0 scale-[0.94] -translate-y-2'
@@ -409,25 +385,6 @@ export function NotchDemoStage() {
           >
             {/* Top Header Row: Centered "Quran" Pill + Right Expand & Settings Icons */}
             <div className="relative flex items-center justify-center h-7 mb-3.5">
-              {expandedWindow && (
-                <div className="absolute left-0 flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      isHoveringRef.current = false;
-                      clearHoverTimers();
-                      setExpandedWindow(false);
-                      setNotchOpen(false);
-                      setMode('cooldown');
-                    }}
-                    aria-label="Close expanded window"
-                    className="w-3 h-3 rounded-full bg-[#2A2A2A] hover:bg-[#113333] transition-colors cursor-pointer"
-                  />
-                  <span className="w-3 h-3 rounded-full bg-[#1A1A1A]" />
-                  <span className="w-3 h-3 rounded-full bg-[#1A1A1A]" />
-                </div>
-              )}
-
               <span className="px-3.5 py-0.5 rounded-full bg-[#141414] border border-[#222222] text-[12.5px] font-medium text-[#FFFFFF]">
                 Quran
               </span>
@@ -435,146 +392,27 @@ export function NotchDemoStage() {
               <div className="absolute right-0 flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSettingsOpen(false);
-                    setExpandedWindow((prev) => {
-                      const next = !prev;
-                      if (!next) {
-                        setNotchOpen(true);
-                        setMode('hover');
-                      }
-                      return next;
-                    });
-                  }}
-                  aria-label={expandedWindow ? 'Return to notch view' : 'Expand into full window'}
-                  title={expandedWindow ? 'Return to notch' : 'Expand window'}
+                  onClick={handleDownloadPromptClick}
+                  aria-label="Expand window"
+                  title="Expand window"
                   className="w-7 h-7 rounded-lg flex items-center justify-center text-[#8E8E93] hover:text-[#FFFFFF] hover:bg-[#141414] transition-colors cursor-pointer"
                 >
-                  {expandedWindow ? (
-                    <Minimize2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  )}
+                  <Maximize2 className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSettingsOpen((prev) => !prev)}
-                  aria-label="Toggle settings preview"
+                  onClick={handleDownloadPromptClick}
+                  aria-label="Settings"
                   title="Settings"
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-                    settingsOpen
-                      ? 'bg-[#113333] text-[#FFFFFF]'
-                      : 'text-[#8E8E93] hover:text-[#FFFFFF] hover:bg-[#141414]'
-                  }`}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#8E8E93] hover:text-[#FFFFFF] hover:bg-[#141414] transition-colors cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Settings View OR Exact 2-Column Notch Quran Layout */}
-            {settingsOpen ? (
-              <div className="min-h-[260px] flex flex-col justify-between py-1">
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-[#1A1A1A]">
-                    <div>
-                      <div className="text-[14px] font-semibold text-[#FFFFFF]">
-                        Settings
-                      </div>
-                      <div className="text-[11.5px] text-[#8E8E93]">
-                        100% offline · Saved locally on your Mac
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSettingsOpen(false)}
-                      aria-label="Close settings"
-                      className="w-7 h-7 rounded-lg border border-[#1A1A1A] flex items-center justify-center text-[#8E8E93] hover:text-[#FFFFFF] cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between py-0.5">
-                    <div>
-                      <div className="text-[13px] font-medium text-[#FFFFFF]">
-                        Launch at Login
-                      </div>
-                      <div className="text-[11.5px] text-[#8E8E93]">
-                        Start automatically when you sign in
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={launchAtLogin}
-                      onClick={() => setLaunchAtLogin((v) => !v)}
-                      className={`w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer ${
-                        launchAtLogin ? 'bg-[#113333]' : 'bg-[#1A1A1A]'
-                      }`}
-                    >
-                      <span
-                        className={`block w-4 h-4 rounded-full bg-[#FFFFFF] transition-transform duration-150 ${
-                          launchAtLogin ? 'translate-x-4' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between py-0.5">
-                    <div>
-                      <div className="text-[13px] font-medium text-[#FFFFFF]">
-                        Subtle Interface Sounds
-                      </div>
-                      <div className="text-[11.5px] text-[#8E8E93]">
-                        Soft click feedback on controls
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={subtleSounds}
-                      onClick={() => setSubtleSounds((v) => !v)}
-                      className={`w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer ${
-                        subtleSounds ? 'bg-[#113333]' : 'bg-[#1A1A1A]'
-                      }`}
-                    >
-                      <span
-                        className={`block w-4 h-4 rounded-full bg-[#FFFFFF] transition-transform duration-150 ${
-                          subtleSounds ? 'translate-x-4' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between py-0.5">
-                    <div>
-                      <div className="text-[13px] font-medium text-[#FFFFFF]">
-                        Global Shortcut
-                      </div>
-                      <div className="text-[11.5px] text-[#8E8E93]">
-                        Pin or dismiss the notch anywhere
-                      </div>
-                    </div>
-                    <span className="font-mono text-[11.5px] text-[#FFFFFF] bg-[#141414] border border-[#242424] px-2 py-0.5 rounded-md">
-                      ⌥ + Q
-                    </span>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-[#1A1A1A] flex items-center justify-between text-[11.5px] text-[#8E8E93]">
-                  <span>Hilali &amp; Khan (English)</span>
-                  <button
-                    type="button"
-                    onClick={() => setSettingsOpen(false)}
-                    className="text-[#FFFFFF] font-medium hover:underline cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-row gap-5 items-stretch">
+            {/* Exact 2-Column Notch Quran Layout */}
+            <div className="flex flex-row gap-5 items-stretch">
                 {/* LEFT COLUMN: Exact Screenshot Player Column (Surah Al-Fatihah Only) */}
                 <div className="w-[172px] shrink-0 flex flex-col">
                   {/* Flat Storm Green Square Surah Cover Card */}
@@ -638,7 +476,7 @@ export function NotchDemoStage() {
                   <div className="mt-2.5 flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={handlePlayButtonClick}
+                      onClick={handleDownloadPromptClick}
                       className="flex-1 h-[34px] rounded-full bg-[#113333] hover:bg-[#184747] active:scale-[0.97] text-[#FFFFFF] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -704,9 +542,7 @@ export function NotchDemoStage() {
                 <div className="flex-1 min-w-0">
                   <div
                     ref={verseListRef}
-                    className={`relative overflow-y-auto no-scrollbar verses-fade py-3 space-y-1.5 ${
-                      expandedWindow ? 'h-[310px]' : 'h-[260px]'
-                    }`}
+                    className="relative overflow-y-auto no-scrollbar verses-fade py-3 space-y-1.5 h-[260px]"
                   >
                     {DEMO_SURAH.verses.map((verse) => {
                       const isActive = verse.number === activeVerseNumber;
@@ -774,12 +610,11 @@ export function NotchDemoStage() {
                     })}
                   </div>
                 </div>
-              </div>
-            )}
+            </div>
           </div>
 
-          {/* Subtle tiny text notice right beneath the notch when Play is clicked */}
-          {playPromptVisible && isDrawerVisible && (
+          {/* Subtle tiny text notice right beneath the notch when Play, Expand, or Settings is clicked */}
+          {downloadPromptVisible && isDrawerVisible && (
             <div
               role="status"
               aria-live="polite"
