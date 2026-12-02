@@ -9,6 +9,13 @@ export const BRAND = {
   updatedDate: 'December 2026',
 } as const;
 
+export const CUSTOM_RECITERS_VIDEO = {
+  title: 'Add Your Custom Reciters',
+  subtitle:
+    'Import any local MP3 or M4A recitation and Notch Quran aligns every verse offline.',
+  youtubeUrl: 'https://youtu.be/jbDA12ctJSE',
+} as const;
+
 export interface DocumentSection {
   heading: string;
   paragraphs: string[];
@@ -46,7 +53,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
     {
       heading: 'This website',
       paragraphs: [
-        'This website sets no cookies, runs no third-party ad trackers, and contains no advertising.',
+        'This website runs no analytics, sets no first-party cookies, and contains no advertising. Playing the embedded walkthrough video streams directly through YouTube’s privacy-enhanced player.',
       ],
     },
     {

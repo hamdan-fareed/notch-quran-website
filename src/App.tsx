@@ -10,6 +10,7 @@ import { DownloadPage } from './components/DownloadPage';
 import { DocumentPage } from './components/DocumentPage';
 import { ContactPage } from './components/ContactPage';
 import { NotchDemoStage } from './components/NotchDemoStage';
+import { CustomRecitersVideoSection } from './components/CustomRecitersVideoSection';
 
 type RouteView = 'home' | 'download' | 'privacy' | 'terms' | 'support' | 'contact';
 
@@ -76,6 +77,9 @@ export default function App() {
 
           {/* Interactive Full-Size Mac Notch Demonstration */}
           <NotchDemoStage />
+
+          {/* Custom Reciters Embedded Walkthrough Video */}
+          <CustomRecitersVideoSection />
         </main>
       )}
 
